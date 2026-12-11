@@ -2,7 +2,8 @@ import type{ FastifyReply, FastifyRequest } from "fastify";
 import {and, eq} from 'drizzle-orm';
 import {z} from 'zod';
 import {db} from '../db/client.js';
-import { memberships} from "../db/schema.js";
+import {boards, cards, memberships} from '../db/schema.js';
+
 
 
 export type Role = 'viewer' | 'member' | 'owner';
@@ -38,7 +39,22 @@ export function requireRole(minRole: Role, findWorkspace: findWorkspace) {
         }
         req.membership = {workspaceId, role:membership.role};
     };
+
+
 }
 
 export const byWorkspaceId: findWorkspace = async(id) => id;
 
+export const byBoardId: findWorkspace = async (id) => {
+    const [board] = await db.select ({ byWorkspaceId: boards.workspaceId}).from(boards).where(eq(boards.id, id));
+    return board?.byWorkspaceId ?? null;
+}
+
+export const byCardId: findWorkspace = async (id) => {
+    const[row] = await db
+    .select({byWorkspaceId: boards.workspaceId})
+    .from(cards)
+    .innerJoin(boards, eq(cards.boardId, boards.id))
+    .where(eq(cards.id, id));
+return row?.byWorkspaceId ?? null;
+}
