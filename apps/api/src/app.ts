@@ -5,6 +5,9 @@ import fastifyStatic from '@fastify/static';
 import { authRoutes } from './routes/auth.js';
 import { meRoute } from './routes/me.js';
 import { workspaceRoutes } from './routes/workspaces.js';
+import { boardRoute } from './routes/boards.js';
+import { cardRoutes } from './routes/card.js';
+
 
 
 export async function buildApp(opts: {sessionSecret: string, serverWeb?: boolean}) {
@@ -16,6 +19,8 @@ export async function buildApp(opts: {sessionSecret: string, serverWeb?: boolean
     await app.register(authRoutes, {prefix: '/api/auth'});
     await app.register(meRoute, {prefix: '/api'});
     await app.register(workspaceRoutes, {prefix: '/api'});
+    await app.register(boardRoute, {prefix: '/api'});
+    await app.register(cardRoutes, {prefix:'/api'});
 
 
     if(opts.serverWeb){
